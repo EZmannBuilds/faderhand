@@ -37,6 +37,7 @@ GROUPS = {
     "Groove and quantize": ["quantize_notes", "get_groove_pool", "list_grooves", "load_groove", "set_groove",
                             "set_groove_amount", "set_clip_groove"],
     "Sound design": ["build_feedback_bass"],
+    "Browser": ["search_browser", "list_plugins"],
     "Arrangement editing": ["list_arrangement_clips", "move_arrangement_clip", "copy_arrangement_clip",
                             "trim_arrangement_clip", "split_arrangement_clip", "create_arrangement_midi_clip",
                             "delete_arrangement_clip", "cut_arrangement_range"],

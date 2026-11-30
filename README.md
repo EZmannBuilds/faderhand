@@ -16,7 +16,7 @@ nothing claims success it hasn't read back.
 
 **MCP** ([Model Context Protocol](https://modelcontextprotocol.io)) is the open standard AI clients use to call
 external tools. This project is an MCP server: your client (tested: Claude Code) starts it, and the assistant can
-then call its 96 tools.
+then call its 98 tools.
 
 ## How it works
 
@@ -110,7 +110,7 @@ Earlier versions installed the control script as `WavReadBridge` and registered 
 
 ## Tools
 
-96 tools in 15 groups. Full list with arguments: [docs/TOOL-REFERENCE.md](docs/TOOL-REFERENCE.md). Units and
+98 tools in 16 groups. Full list with arguments: [docs/TOOL-REFERENCE.md](docs/TOOL-REFERENCE.md). Units and
 conventions: [docs/TOOLS.md](docs/TOOLS.md).
 
 | Group | Tools | Examples |
@@ -128,6 +128,7 @@ conventions: [docs/TOOLS.md](docs/TOOLS.md).
 | MIDI notes | 2 | `get_clip_notes`, `set_note_expression` |
 | Groove and quantize | 7 | `quantize_notes`, `load_groove`, `set_clip_groove` |
 | Sound design | 1 | `build_feedback_bass` |
+| Browser | 2 | `search_browser`, `list_plugins` |
 | Arrangement editing | 8 | `create_arrangement_midi_clip`, `split_arrangement_clip`, `cut_arrangement_range` |
 | Transport, time and metering | 4 | `transport`, `set_song_time`, `measure_levels` |
 

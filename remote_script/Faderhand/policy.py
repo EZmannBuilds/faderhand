@@ -36,7 +36,7 @@ CLASSES = {
     "inspect_device_sidechain": READ, "get_clip": READ, "find_parameter": READ, "record_tracks_audio_status": READ, "list_arrangement_clips": READ,
     "record_arrangement_status": READ, "record_track_audio_status": READ, "capture_start": READ,
     "capture_result": READ, "show_clip": READ, "show_devices": READ, "show_view": READ,   # view only: what's on screen
-    "get_clip_notes": READ, "get_groove_pool": READ, "list_grooves": READ,
+    "get_clip_notes": READ, "get_groove_pool": READ, "list_grooves": READ, "search_browser": READ, "list_plugins": READ,
     # transport: playback control that doesn't edit the Set (fire_clip is checked separately: launching an empty slot
     # on an armed track would record, so that case is WRITE)
     "transport": TRANSPORT, "fire_clip": TRANSPORT, "back_to_arrangement": TRANSPORT,
