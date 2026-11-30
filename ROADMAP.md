@@ -7,7 +7,6 @@ Planned, **not implemented**. What exists today, and how well it's tested, is in
 | Export single-track stems | `export_audio` renders the Main only: background control can't open the Rendered Track pop-up. Today: `record_tracks_audio` records per-part stems in one real-time pass |
 | MPE note expression | Per-note pitch bend, slide and pressure. Velocity, chance, velocity range, release velocity and mute are done (`get_clip_notes`, `set_note_expression`) |
 | Windows install and testing | The code is plain Python, but nothing has been tested on Windows and there's no install script |
-| Better plugin discovery | Browser search and a portable inventory that doesn't depend on one machine |
 | Better automation editing | Curve tension has no effect on Live 12.4; Arrangement lanes can only be recorded, not drawn |
 | Presets and effect-chain management | Save and recall chains and rack presets (rack presets can't be saved through the API) |
 | Packaged installation | A pip/uvx package and an installer for the Remote Script |

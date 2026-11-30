@@ -1056,6 +1056,30 @@ def follow_notes(track: Ref, slot: int, target: dict, transpose: int = 0, chord:
     return out(call("follow_notes", track=track, slot=slot, target=target, transpose=transpose, chord=chord))
 
 
+# ============================================================================================ browser search
+@mcp.tool()
+@guarded
+def search_browser(query: str, category: Optional[Union[str, list]] = None, limit: int = 40,
+                   loadable_only: bool = True, refresh: bool = False) -> str:
+    """Find devices, presets, racks, plugins, samples and clips in Live's browser by name: every word of query must
+    appear in the name or its folder path, any order, any case. Best matches first (the device itself before
+    presets that mention it); one result per file, with also_at listing the same file elsewhere. category: one or a
+    list of instruments, audio_effects, midi_effects, drums, sounds, plugins, max_for_live, user_library, clips,
+    samples, packs, current_project (default: all but clips, samples, packs, current_project). Each result's uri goes
+    to load_effect. Instruments go on MIDI tracks: on an audio track Live makes a new MIDI track instead.
+    refresh=True re-reads the browser (after installing plugins or saving presets)."""
+    return out(call("search_browser", query=query, category=category, limit=limit, loadable_only=loadable_only,
+                    refresh=refresh))
+
+
+@mcp.tool()
+@guarded
+def list_plugins(format: Optional[str] = None, search: Optional[str] = None, refresh: bool = False) -> str:
+    """Every plugin Live can load on this machine, read from its browser now (so it works on any computer): name,
+    format (AUv2, VST, VST3), vendor, uri for load_effect. format narrows to one; search keeps names with every word."""
+    return out(call("list_plugins", format=format, search=search, refresh=refresh))
+
+
 # ============================================================================================ write permission
 @mcp.tool()
 @guarded

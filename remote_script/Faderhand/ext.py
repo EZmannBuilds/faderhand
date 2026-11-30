@@ -8,7 +8,7 @@ from __future__ import absolute_import, print_function, unicode_literals
 import math
 import random
 
-EXT_VERSION = "0.7.0"
+EXT_VERSION = "0.8.0"
 
 
 class ToolError(Exception):
@@ -2149,3 +2149,160 @@ def cmd_build_feedback_bass(cs, track, preset="growl", key_note="E1", transpose=
     if follow_slot is not None:
         out["follow"] = [cmd_follow_notes(cs, track, follow_slot, x, transpose=transpose) for x in targets]
     return out
+
+
+# ------------------------------------------------------------------------------------- browser search
+# Live's browser (Application.browser) is a tree of BrowserItems: name, uri, source, is_loadable, is_device,
+# is_folder, children. Searching walks it on Live's main thread, so each category is indexed once (name, path, uri,
+# flags) and kept until refresh=True or reload_extensions. A node budget per category keeps a walk from stalling Live.
+_BROWSER_CATEGORIES = ("instruments", "audio_effects", "midi_effects", "drums", "sounds", "plugins", "max_for_live",
+                       "user_library", "clips", "samples", "packs", "current_project")
+_DEFAULT_CATEGORIES = ("instruments", "audio_effects", "midi_effects", "drums", "sounds", "plugins", "max_for_live",
+                       "user_library")
+_INDEX = {}
+_INDEX_BUDGET = 60000
+_INDEX_DEPTH = 10
+
+
+def _index_category(cs, category, budget=_INDEX_BUDGET, depth=_INDEX_DEPTH):
+    """Walk one browser category: [{name, path, uri, loadable, device, source}] for every item, folders included.
+    Stops after `budget` items (the entry says so)."""
+    import time as _t
+    root = getattr(cs.application().browser, category, None)
+    if root is None:
+        raise ToolError("Live's browser has no category %r" % category)
+    t0 = _t.time()
+    rows, stack, truncated = [], [(c, ()) for c in reversed(list(root.children))], False
+    while stack:
+        item, path = stack.pop()
+        if len(rows) >= budget:
+            truncated = True
+            break
+        rows.append({"name": item.name, "path": "/".join(path), "uri": getattr(item, "uri", "") or "",
+                     "loadable": bool(item.is_loadable), "device": bool(getattr(item, "is_device", False)),
+                     "folder": bool(getattr(item, "is_folder", False)), "source": getattr(item, "source", "") or ""})
+        if len(path) < depth:
+            try:
+                kids = list(item.children)
+            except Exception:
+                kids = []
+            stack.extend((k, path + (item.name,)) for k in reversed(kids))
+    entry = {"rows": rows, "truncated": truncated, "seconds": round(_t.time() - t0, 3), "built": _t.time()}
+    _INDEX[category] = entry
+    return entry
+
+
+_PRESET_EXT = (".aupreset", ".vstpreset", ".fxp", ".fxb", ".adv", ".adg", ".nksf")
+
+
+def _identity(row):
+    """The same file shows up under several views (Sounds/Bass, Instruments/Drift/Bass, ...) with one FileId."""
+    import re
+    m = re.search(r"FileId_\d+", row.get("uri") or "")
+    return m.group(0) if m else (row.get("uri") or row["path"] + "/" + row["name"])
+
+
+def _dedupe(rows):
+    """Pure. Keep each item's first (best-ranked) row; the others become its also_at list."""
+    first, out = {}, []
+    for r in rows:
+        k = _identity(r)
+        if k in first:
+            first[k].setdefault("also_at", []).append("%s: %s" % (r.get("category", ""), r["path"]))
+            continue
+        first[k] = r
+        out.append(r)
+    return out
+
+
+def _plugin_format(row):
+    head = row["path"].split("/")[0] if row["path"] else ""
+    return head if head in ("AUv2", "VST", "VST3") else None
+
+
+def _match(rows, words, loadable_only=True):
+    """Pure. Rows whose name (or path, for words the name lacks) holds every word, any order, any case. Ranked:
+    exact name, then name starts with the query, then all words in the name, then words split across name and path;
+    shorter names first within a rank."""
+    q = " ".join(words)
+    out = []
+    for r in rows:
+        if loadable_only and not r["loadable"]:
+            continue
+        name = r["name"].lower()
+        stem = name.rsplit(".", 1)[0] if "." in name[-6:] else name
+        hay = (r["path"] + " " + name).lower()
+        if any(w not in hay for w in words):
+            continue
+        if stem == q or name == q:
+            rank = 0
+        elif stem.startswith(q):
+            rank = 1
+        elif all(w in name for w in words):
+            rank = 2
+        else:
+            rank = 3
+        out.append((rank, len(name), r))
+    out.sort(key=lambda x: (x[0], x[1], x[2]["path"], x[2]["name"]))
+    return [r for _, _, r in out]
+
+
+def cmd_search_browser(cs, query, category=None, limit=40, loadable_only=True, refresh=False):
+    """Find browser items by name: every word of `query` must appear in the name or its folder path (any order, any
+    case). category: one name or a list (instruments, audio_effects, midi_effects, drums, sounds, plugins,
+    max_for_live, user_library, clips, samples, packs, current_project); default: everything but clips, samples, packs
+    and current_project. Each result has a uri for load_effect / load_browser_item. Categories are indexed on first
+    use and kept; refresh=True re-reads them (after installing plugins or saving presets)."""
+    words = [w for w in str(query).lower().split() if w]
+    if not words:
+        raise ToolError("query is empty")
+    cats = _DEFAULT_CATEGORIES if category is None else _as_list(category)
+    bad = [c for c in cats if c not in _BROWSER_CATEGORIES]
+    if bad:
+        raise ToolError("unknown category %s; use %s" % (bad, list(_BROWSER_CATEGORIES)))
+    hits, stats = [], {}
+    for c in cats:
+        e = _INDEX.get(c)
+        if e is None or refresh:
+            e = _index_category(cs, c)
+        stats[c] = {"items": len(e["rows"]), "truncated": e["truncated"], "index_seconds": e["seconds"]}
+        for r in _match(e["rows"], words, loadable_only):
+            hit = dict(r, category=c)
+            if c == "plugins":
+                hit["format"] = _plugin_format(r)
+            hits.append(hit)
+    ranked = _dedupe(_match(hits, words, False))
+    lim = max(0, int(limit))
+    for h in ranked:
+        h.pop("folder", None)
+    return {"query": query, "count": len(ranked), "truncated": len(ranked) > lim, "results": ranked[:lim],
+            "categories": stats}
+
+
+def cmd_list_plugins(cs, format=None, search=None, refresh=False):
+    """Every plugin Live can load on this machine, read from its browser now (not a stored list): name, format
+    (AUv2, VST, VST3), vendor folder, uri. Preset files inside plugin folders are left out (search_browser finds
+    them). format narrows to one; search keeps names holding every word."""
+    e = _INDEX.get("plugins")
+    if e is None or refresh:
+        e = _index_category(cs, "plugins")
+    fmts = ("AUv2", "VST", "VST3")
+    if format is not None and format not in fmts:
+        raise ToolError("format is one of %s, not %r" % (list(fmts), format))
+    words = [] if search is None else str(search).lower().split()
+    out = []
+    for r in e["rows"]:
+        if not r["loadable"] or r["name"].lower().endswith(_PRESET_EXT):
+            continue
+        f = _plugin_format(r)
+        if format is not None and f != format:
+            continue
+        if any(w not in (r["path"] + " " + r["name"]).lower() for w in words):
+            continue
+        parts = r["path"].split("/")
+        out.append({"name": r["name"], "format": f, "vendor": parts[1] if len(parts) > 1 else None, "uri": r["uri"]})
+    out.sort(key=lambda r: (r["name"].lower(), r["format"] or ""))
+    counts = {}
+    for r in out:
+        counts[r["format"]] = counts.get(r["format"], 0) + 1
+    return {"count": len(out), "by_format": counts, "truncated_index": e["truncated"], "plugins": out}

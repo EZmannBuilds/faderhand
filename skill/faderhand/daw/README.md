@@ -28,6 +28,18 @@ conventions), `../../../docs/CAPABILITY-MATRIX.md` (what is proven in Live).
 
 ## Recipes (tool names and arguments as the server defines them)
 
+**Find something to load, by name**
+```
+search_browser(query="glue compressor")                      # results[0].uri goes to load_effect
+search_browser(query="warm pad", category="sounds")
+search_browser(query="808 kick", category="samples")         # samples, clips, packs only when asked
+list_plugins(format="VST3", search="vital")
+```
+- Load a result with `load_effect(track=..., effect=<its uri>)`. Instruments go on MIDI tracks: on an audio track
+  Live makes a new MIDI track instead, and `load_effect` reports that it didn't land.
+- Results come best first: the device itself before presets that mention it. `also_at` lists other views of the
+  same file. After installing plugins or saving presets, pass `refresh=True`.
+
 **Return track with reverb, and a send in dB**
 ```
 create_return_track(name="Plate")

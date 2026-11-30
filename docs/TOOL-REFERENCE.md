@@ -3,7 +3,7 @@
 Generated from the server's registry by `tools/gen_tool_reference.py`; do not edit by hand.
 `arg?` is optional. Status per feature: `docs/CAPABILITY-MATRIX.md`. Units and conventions: `docs/TOOLS.md`.
 
-**96 tools.**
+**98 tools.**
 
 ## Connection and inspection
 
@@ -153,6 +153,13 @@ Generated from the server's registry by `tools/gen_tool_reference.py`; do not ed
 | Tool | Arguments | What it does |
 |---|---|---|
 | `build_feedback_bass` | track, preset?, key_note?, transpose?, follow_slot?, overrides? | The amp-feedback bass: a tuned resonance fed back through distortion, tracking the bass. |
+
+## Browser
+
+| Tool | Arguments | What it does |
+|---|---|---|
+| `search_browser` | query, category?, limit?, loadable_only?, refresh? | Find devices, presets, racks, plugins, samples and clips in Live's browser by name: every word of query must appear in the name or its folder path, any order, any case. |
+| `list_plugins` | format?, search?, refresh? | Every plugin Live can load on this machine, read from its browser now (so it works on any computer): name, format (AUv2, VST, VST3), vendor, uri for load_effect. format narrows to one; search keeps names with every word. |
 
 ## Arrangement editing
 

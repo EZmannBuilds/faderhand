@@ -164,6 +164,9 @@ The command names are those of the Remote Script (`info` lists them). The MCP to
   note filters; collisions refused; notes that now run into the next of their pitch are shortened as Live does and
   listed), `list_grooves` (search by words), `load_groove` (into the pool; optionally onto a clip), `get_groove_pool`,
   `set_groove`, `set_groove_amount`, `set_clip_groove`. A clip's groove can't be removed through the API.
+- **Browser:** `search_browser(query, category, limit)`: devices, presets, racks, plugins (and samples, clips, packs
+  when asked) by name, best match first, one result per file, each with a `uri` for `load_effect`.
+  `list_plugins(format, search)`: this machine's plugins by format and vendor, read from the browser.
 - **Sound design:** `build_feedback_bass(track, preset, key_note, transpose, follow_slot)`: the amp-feedback bass
   chain in one rack after the instrument (Auto Filter Vowel, Saturator Waveshaper, Spectral Resonator, Roar tuned
   feedback, EQ Eight tilt, Limiter at -1 dB); presets subtle, growl, screaming, measured not to ring on after the

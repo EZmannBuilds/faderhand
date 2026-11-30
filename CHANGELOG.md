@@ -80,6 +80,16 @@
     first growl at 55 % did), so the presets sit below that edge.
   - Offline: `tests/offline/test_feedback_bass.py`. It also checks every preset parameter name against the names
     Live 12.4.16 reported.
+- **Browser search** (roadmap "better plugin discovery"; `EXT_VERSION` 0.8.0, 98 tools in 16 groups):
+  - **`search_browser`** finds devices, presets, racks and plugins by name: every word, any order, in the name or
+    its folder path. The device itself ranks before presets that mention it, and a file listed in several views
+    comes back once with `also_at`. Samples, clips, packs and the current project are searched when asked. Each
+    result has a `uri` for `load_effect`.
+  - **`list_plugins`** lists this machine's plugins by format (AUv2, VST, VST3) and vendor, read from Live's browser
+    now, so no list is stored. Preset files inside plugin folders are left out.
+  - Categories are indexed on first use and kept until `refresh=True`. On Live 12.4.16 the whole browser was about
+    27,000 items, and no category took more than 0.5 s.
+  - Offline: `tests/offline/test_browser_search.py`. In Live: `tests/test_browser_search.py`.
 
 ## v0.7.0-alpha.1 (2026-11-21)
 
