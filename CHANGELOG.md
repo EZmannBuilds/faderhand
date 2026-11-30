@@ -89,7 +89,7 @@
     now, so no list is stored. Preset files inside plugin folders are left out.
   - Categories are indexed on first use and kept until `refresh=True`. On Live 12.4.16 the whole browser was about
     27,000 items, and no category took more than 0.5 s.
-  - Offline: `tests/offline/test_browser_search.py`. In Live: `tests/test_browser_search.py`.
+  - Offline: `tests/offline/test_browser_search.py`. In Live: `tests/test_browser_search.py`, 11/11 on Live 12.4.16.
 
 ## v0.7.0-alpha.1 (2026-11-21)
 
